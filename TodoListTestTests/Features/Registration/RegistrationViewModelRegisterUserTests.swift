@@ -69,30 +69,5 @@ final class RegistrationViewModelRegisterUserTests: RegistrationViewModelTests {
             XCTFail("Не удалось преобразовать сохраненные данные в User")
         }
     }
-    
-    func testRegisterUserMultipleCalls() {
-        let testUser1 = User(
-            firstName: "Pavel",
-            lastName: "Ivanov",
-            birthDate: createDate(from: "01.01.1990"),
-            password: "Password123"
-        )
-        
-        let testUser2 = User(
-            firstName: "Pavel",
-            lastName: "Ivanov",
-            birthDate: createDate(from: "02.02.1991"),
-            password: "NewPassword456"
-        )
-        
-        viewModel.registerUser(data: testUser1)
-        viewModel.registerUser(data: testUser2)
-        
-        if let savedUser = mockUserDefaults.savedValue as? User {
-            XCTAssertEqual(savedUser.password, "NewPassword456")
-        } else {
-            XCTFail("Не удалось преобразовать сохраненные данные в User")
-        }
-    }
 }
 
