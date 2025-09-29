@@ -2,117 +2,63 @@
 //  RegistrationViewModelPasswordTests.swift
 //  TodoListTest
 //
-//
 
 import XCTest
 @testable import TodoListTest
 
 final class RegistrationViewModelPasswordTests: RegistrationViewModelTests {
     
-    func testValidatePasswordEmpty() {
-        let emptyPassword: String? = nil
-        
-        let result = viewModel.validateRegistration(
+    func validate(password: String?, confirmPassword: String? = nil) -> (isValid: Bool, error: String?) {
+        return viewModel.validateRegistration(
             firstName: "Pavel",
             lastName: "Ivanov",
             birthDate: "01.01.1990",
-            password: emptyPassword,
-            confirmPassword: "Password123"
+            password: password,
+            confirmPassword: confirmPassword ?? password
         )
+    }
         
+    func testValidatePasswordEmpty() {
+        let result = validate(password: nil, confirmPassword: "Password123")
         XCTAssertFalse(result.isValid)
         XCTAssertEqual(result.error, "Введите пароль")
     }
     
     func testValidatePasswordTooShort() {
-        let shortPassword = "Pass1"
-        
-        let result = viewModel.validateRegistration(
-            firstName: "Pavel",
-            lastName: "Ivanov",
-            birthDate: "01.01.1990",
-            password: shortPassword,
-            confirmPassword: shortPassword
-        )
-        
+        let result = validate(password: "Pass1")
         XCTAssertFalse(result.isValid)
         XCTAssertEqual(result.error, "Пароль должен содержать минимум 6 символов")
     }
     
     func testValidatePasswordMinimumLength() {
-        let minLengthPassword = "Pass12"
-        
-        let result = viewModel.validateRegistration(
-            firstName: "Pavel",
-            lastName: "Ivanov",
-            birthDate: "01.01.1990",
-            password: minLengthPassword,
-            confirmPassword: minLengthPassword
-        )
-        
+        let result = validate(password: "Pass12")
         XCTAssertNotEqual(result.error, "Пароль должен содержать минимум 6 символов")
     }
     
     func testValidatePasswordNoDigits() {
-        let passwordWithoutDigits = "Password"
-        
-        let result = viewModel.validateRegistration(
-            firstName: "Pavel",
-            lastName: "Ivanov",
-            birthDate: "01.01.1990",
-            password: passwordWithoutDigits,
-            confirmPassword: passwordWithoutDigits
-        )
-        
+        let result = validate(password: "Password")
         XCTAssertFalse(result.isValid)
         XCTAssertEqual(result.error, "Пароль должен содержать цифры")
     }
     
     func testValidatePasswordWithDigits() {
-        let passwordWithDigits = "Password123"
-        
-        let result = viewModel.validateRegistration(
-            firstName: "Pavel",
-            lastName: "Ivanov",
-            birthDate: "01.01.1990",
-            password: passwordWithDigits,
-            confirmPassword: passwordWithDigits
-        )
-        
+        let result = validate(password: "Password123")
         XCTAssertNotEqual(result.error, "Пароль должен содержать цифры")
     }
     
     func testValidatePasswordNoUppercase() {
-        let passwordWithoutUppercase = "password123"
-        
-        let result = viewModel.validateRegistration(
-            firstName: "Pavel",
-            lastName: "Ivanov",
-            birthDate: "01.01.1990",
-            password: passwordWithoutUppercase,
-            confirmPassword: passwordWithoutUppercase
-        )
-        
+        let result = validate(password: "password123")
         XCTAssertFalse(result.isValid)
         XCTAssertEqual(result.error, "Пароль должен содержать заглавные буквы")
     }
     
     func testValidatePasswordWithUppercase() {
-        let passwordWithUppercase = "Password123"
-        
-        let result = viewModel.validateRegistration(
-            firstName: "Pavel",
-            lastName: "Ivanov",
-            birthDate: "01.01.1990",
-            password: passwordWithUppercase,
-            confirmPassword: passwordWithUppercase
-        )
-        
+        let result = validate(password: "Password123")
         XCTAssertNotEqual(result.error, "Пароль должен содержать заглавные буквы")
     }
     
     func testValidatePasswordEdgeCases() {
-        let testCases = [
+        let testCases: [(String, String?)] = [
             ("Pass1", "Пароль должен содержать минимум 6 символов"),
             ("password1", "Пароль должен содержать заглавные буквы"),
             ("PASSWORD1", nil),
@@ -121,13 +67,7 @@ final class RegistrationViewModelPasswordTests: RegistrationViewModelTests {
         ]
         
         for (password, expectedError) in testCases {
-            let result = viewModel.validateRegistration(
-                firstName: "Pavel",
-                lastName: "Ivanov",
-                birthDate: "01.01.1990",
-                password: password,
-                confirmPassword: password
-            )
+            let result = validate(password: password)
             
             if let expectedError = expectedError {
                 XCTAssertFalse(result.isValid)
